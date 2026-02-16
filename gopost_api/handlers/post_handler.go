@@ -2,7 +2,9 @@ package handlers
 
 import (
 	"net/http"
+	"strconv"
 
+	"github.com/jamendieta/gopost-api/models"
 	"github.com/jamendieta/gopost-api/server"
 	"github.com/jamendieta/gopost-api/services"
 )
@@ -32,6 +34,72 @@ func (h *PostHandler) GetPostsHandler(c *server.Context) {
 	// c.JSON(http.StatusOK, map[string]interface{}{
 	// 	"posts": posts,
 	// })
+}
+
+func (h *PostHandler) CreatePostHandler(c *server.Context) {
+	var post models.Post
+	err := c.BindJSON(&post)
+	if err != nil {
+		RespondError(c, NewAppError(http.StatusBadRequest, "Invalid request payload"))
+		return
+	}
+	err = h.postService.CreatePost(c.Context(), &post)
+	if err != nil {
+		RespondError(c, NewAppError(http.StatusInternalServerError, "Error creating post"))
+		return
+	}
+	c.JSON(http.StatusCreated, post)
+}
+
+func (h *PostHandler) GetPostByIDHandler(c *server.Context) {
+	idStr := c.Request.PathValue("id")
+	id, _ := strconv.Atoi(idStr)
+	post, err := h.postService.GetPostByID(c.Context(), uint(id))
+	if err != nil {
+		RespondError(c, NewAppError(http.StatusNotFound, "Post not found"))
+		return
+	}
+	c.JSON(http.StatusOK, post)
+}
+
+func (h *PostHandler) UpdatePostHandler(c *server.Context) {
+	idStr := c.Request.PathValue("id")
+	id, _ := strconv.Atoi(idStr)
+	var post models.Post
+	err := c.BindJSON(&post)
+	if err != nil {
+		RespondError(c, NewAppError(http.StatusBadRequest, "Invalid request payload"))
+		return
+	}
+	post.ID = uint(id)
+	err = h.postService.UpdatePost(c.Context(), &post)
+	if err != nil {
+		RespondError(c, NewAppError(http.StatusInternalServerError, "Error updating post"))
+		return
+	}
+	c.JSON(http.StatusOK, post)
+}
+
+func (h *PostHandler) DeletePostHandler(c *server.Context) {
+	idStr := c.Request.PathValue("id")
+	id, _ := strconv.Atoi(idStr)
+	err := h.postService.DeletePost(c.Context(), uint(id))
+	if err != nil {
+		RespondError(c, NewAppError(http.StatusInternalServerError, "Error deleting post"))
+		return
+	}
+	c.Status(http.StatusNoContent)
+}
+
+func (h *PostHandler) GetPostsByUserIDHandler(c *server.Context) {
+	userIDStr := c.Request.PathValue("userId")
+	userID, _ := strconv.Atoi(userIDStr)
+	posts, err := h.postService.GetPostsByUserID(c.Context(), uint(userID))
+	if err != nil {
+		RespondError(c, NewAppError(http.StatusInternalServerError, "Error fetching posts for user"))
+		return
+	}
+	c.JSON(http.StatusOK, posts)
 }
 
 // var posts = []Post{}

@@ -93,6 +93,10 @@ func main() {
 	app.Post("/login", userHandler.LoginHandler)
 	app.Get("/users/me", middleware.AuthMiddleware(userHandler.GetProfileHandler))
 	app.Get("/posts", postHandler.GetPostsHandler)
+	app.Post("/posts", postHandler.CreatePostHandler)
+	app.Get("/posts/{id}", postHandler.GetPostByIDHandler)
+	app.Put("/posts/{id}", postHandler.UpdatePostHandler)
+	app.Delete("/posts/{id}", postHandler.DeletePostHandler)
 
 	if err := app.RunServer(config.Port); err != nil {
 		log.Fatal("Error starting server: ", err)
